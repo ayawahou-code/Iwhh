@@ -1,0 +1,1587 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام إدارة المدرسة</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      direction: rtl;
+      overflow-x: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      min-height: 100vh;
+      overflow-y: auto;
+      padding-bottom: 80px;
+    }
+
+    /* Header */
+    .header {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .menu-btn {
+      width: 45px;
+      height: 45px;
+      background: rgba(255, 255, 255, 0.25);
+      border: none;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 24px;
+      color: white;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .menu-btn:hover {
+      background: rgba(255, 255, 255, 0.35);
+      transform: scale(1.08);
+    }
+
+    .header-center {
+      flex: 1;
+      text-align: center;
+      padding: 0 15px;
+    }
+
+    .app-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: white;
+      margin: 0;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      letter-spacing: 0.5px;
+    }
+
+    .app-tagline {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .header-right {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .notif-btn, .role-indicator {
+      width: 45px;
+      height: 45px;
+      background: rgba(255, 255, 255, 0.25);
+      border: none;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      color: white;
+      font-size: 20px;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .notif-btn:hover {
+      background: rgba(255, 255, 255, 0.35);
+      transform: scale(1.08);
+    }
+
+    .role-indicator {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 0 14px;
+      width: auto;
+      min-width: 80px;
+    }
+
+    .notif-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #ef4444;
+      color: white;
+      border-radius: 12px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.5);
+    }
+
+    /* Dashboard */
+    .dashboard {
+      padding: 24px 20px;
+    }
+
+    .welcome-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.95) 100%);
+      border-radius: 24px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .welcome-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .welcome-desc {
+      font-size: 15px;
+      color: #64748b;
+      line-height: 1.7;
+      font-weight: 500;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.92) 100%);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+    }
+
+    .stat-icon {
+      font-size: 38px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 900;
+      color: #1e293b;
+      margin-bottom: 6px;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #64748b;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .quick-action {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.92) 100%);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .quick-action:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+    }
+
+    .quick-action-icon {
+      font-size: 42px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .quick-action-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e293b;
+      letter-spacing: 0.3px;
+    }
+
+    /* List Views */
+    .view-content {
+      padding: 24px 20px;
+      display: none;
+    }
+
+    .view-content.active {
+      display: block;
+    }
+
+    .view-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .back-btn {
+      width: 45px;
+      height: 45px;
+      background: rgba(255, 255, 255, 0.98);
+      border: none;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 22px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+      transition: all 0.3s ease;
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    .back-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .view-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: white;
+      text-align: center;
+      flex: 1;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: white;
+    }
+
+    .empty-state .icon {
+      font-size: 72px;
+      margin-bottom: 20px;
+      opacity: 0.8;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .empty-state .title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .empty-state .subtitle {
+      font-size: 15px;
+      opacity: 0.9;
+      font-weight: 500;
+    }
+
+    /* Item Cards */
+    .items-container {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .item-card {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.95) 100%);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .item-card:hover {
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .item-row {
+      display: flex;
+      padding: 12px 0;
+      border-bottom: 2px solid #f1f5f9;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .item-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: #64748b;
+      min-width: 110px;
+      flex-shrink: 0;
+      letter-spacing: 0.3px;
+    }
+
+    .item-value {
+      font-size: 15px;
+      color: #1e293b;
+      font-weight: 600;
+      flex: 1;
+      line-height: 1.5;
+    }
+
+    .item-actions {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 3px solid #e2e8f0;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .urgent-badge {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: #92400e;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-block;
+      margin-left: 8px;
+      box-shadow: 0 2px 6px rgba(253, 230, 138, 0.4);
+      letter-spacing: 0.3px;
+    }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      bottom: 90px;
+      left: 20px;
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 50%;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 50;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      color: white;
+      font-size: 32px;
+      font-weight: bold;
+    }
+
+    .fab:hover {
+      transform: scale(1.15) rotate(90deg);
+      box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+    }
+
+    .fab.hidden {
+      display: none;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal.hidden {
+      display: none;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 24px;
+      padding: 28px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+      animation: modalSlideUp 0.3s ease;
+    }
+
+    @keyframes modalSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 3px solid #f1f5f9;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1e293b;
+      letter-spacing: 0.3px;
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      background: #f1f5f9;
+      border: none;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 22px;
+      color: #64748b;
+      transition: all 0.3s ease;
+      font-weight: bold;
+    }
+
+    .close-btn:hover {
+      background: #e2e8f0;
+      transform: rotate(90deg);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      font-family: inherit;
+      font-weight: 500;
+      background: #f8fafc;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+      background: white;
+    }
+
+    textarea.form-input {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 16px 24px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(102, 126, 234, 0.5);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: white;
+      padding: 10px 18px;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-danger:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-danger.delete-confirm {
+      background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
+      animation: pulse 0.5s ease-in-out;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 110px;
+      right: 50%;
+      transform: translateX(50%);
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: white;
+      padding: 18px 28px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      z-index: 2000;
+      animation: slideUp 0.4s ease;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .toast.error {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translate(50%, 30px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(50%, 0);
+      }
+    }
+
+    /* Search */
+    .search-filters {
+      margin-bottom: 24px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .app-title {
+        font-size: 20px;
+      }
+      
+      .stat-card {
+        padding: 20px;
+      }
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-container"><!-- Header -->
+   <header class="header"><button class="menu-btn" id="menu-btn">☰</button>
+    <div class="header-center">
+     <h1 class="app-title">نظام إدارة المدرسة</h1>
+     <p class="app-tagline">منصة تعليمية متكاملة</p>
+    </div>
+    <div class="header-right"><button class="notif-btn" id="notif-bell"> 🔔 <span class="notif-badge hidden" id="notif-badge">0</span> </button>
+     <div class="role-indicator" id="role-indicator">
+      👤 طالب
+     </div>
+    </div>
+   </header><!-- Dashboard View -->
+   <main class="view-content active" id="view-dashboard">
+    <div class="dashboard">
+     <div class="welcome-card">
+      <h2 class="welcome-title">👋 مرحباً بك</h2>
+      <p class="welcome-desc">تابع دراستك وواجباتك بكل سهولة</p>
+     </div>
+     <div class="stats-grid">
+      <div class="stat-card" onclick="switchView('students')">
+       <div class="stat-icon">
+        👥
+       </div>
+       <div class="stat-value" id="stat-students">
+        0
+       </div>
+       <div class="stat-label">
+        الطلاب
+       </div>
+      </div>
+      <div class="stat-card" onclick="switchView('research')">
+       <div class="stat-icon">
+        📚
+       </div>
+       <div class="stat-value" id="stat-research">
+        0
+       </div>
+       <div class="stat-label">
+        البحوث
+       </div>
+      </div>
+      <div class="stat-card" onclick="switchView('exercises')">
+       <div class="stat-icon">
+        ✏️
+       </div>
+       <div class="stat-value" id="stat-exercises">
+        0
+       </div>
+       <div class="stat-label">
+        التمارين
+       </div>
+      </div>
+      <div class="stat-card" onclick="switchView('exams')">
+       <div class="stat-icon">
+        📝
+       </div>
+       <div class="stat-value" id="stat-exams">
+        0
+       </div>
+       <div class="stat-label">
+        الامتحانات
+       </div>
+      </div>
+     </div>
+     <div class="quick-actions">
+      <div class="quick-action" onclick="switchView('timetable')">
+       <div class="quick-action-icon">
+        📅
+       </div>
+       <div class="quick-action-label">
+        استعمال الزمن
+       </div>
+      </div>
+      <div class="quick-action" onclick="switchView('search')">
+       <div class="quick-action-icon">
+        🔍
+       </div>
+       <div class="quick-action-label">
+        البحث
+       </div>
+      </div>
+     </div>
+    </div>
+   </main><!-- Students View -->
+   <div class="view-content" id="view-students">
+    <div class="view-header"><button class="back-btn" onclick="switchView('dashboard')">←</button>
+     <h2 class="view-title">الطلاب</h2>
+     <div style="width: 45px;"></div>
+    </div>
+    <div id="students-list"></div>
+   </div><!-- Research View -->
+   <div class="view-content" id="view-research">
+    <div class="view-header"><button class="back-btn" onclick="switchView('dashboard')">←</button>
+     <h2 class="view-title">البحوث</h2>
+     <div style="width: 45px;"></div>
+    </div>
+    <div id="research-list"></div>
+   </div><!-- Exercises View -->
+   <div class="view-content" id="view-exercises">
+    <div class="view-header"><button class="back-btn" onclick="switchView('dashboard')">←</button>
+     <h2 class="view-title">التمارين</h2>
+     <div style="width: 45px;"></div>
+    </div>
+    <div id="exercises-list"></div>
+   </div><!-- Exams View -->
+   <div class="view-content" id="view-exams">
+    <div class="view-header"><button class="back-btn" onclick="switchView('dashboard')">←</button>
+     <h2 class="view-title">الامتحانات</h2>
+     <div style="width: 45px;"></div>
+    </div>
+    <div id="exams-list"></div>
+   </div><!-- Timetable View -->
+   <div class="view-content" id="view-timetable">
+    <div class="view-header"><button class="back-btn" onclick="switchView('dashboard')">←</button>
+     <h2 class="view-title">استعمال الزمن</h2>
+     <div style="width: 45px;"></div>
+    </div>
+    <div id="timetable-list"></div>
+   </div><!-- Search View -->
+   <div class="view-content" id="view-search">
+    <div class="view-header"><button class="back-btn" onclick="switchView('dashboard')">←</button>
+     <h2 class="view-title">البحث</h2>
+     <div style="width: 45px;"></div>
+    </div>
+    <div class="search-filters">
+     <div class="form-group"><label class="form-label" for="search-text">البحث في جميع البيانات</label> <input type="text" id="search-text" class="form-input" placeholder="ابحث...">
+     </div>
+     <div class="filter-group"><select id="search-subject" class="form-input" aria-label="تصفية حسب المادة"> <option value="">جميع المواد</option> </select> <select id="search-type" class="form-input" aria-label="تصفية حسب النوع"> <option value="">جميع الأنواع</option> <option value="research">بحث</option> <option value="exercise">تمرين</option> <option value="exam">امتحان</option> <option value="timetable">جدول</option> </select>
+     </div>
+    </div>
+    <div id="search-results"></div>
+   </div>
+  </div><!-- FAB Button --> <button class="fab hidden" id="fab-btn">+</button> <!-- Admin Login Modal -->
+  <div class="modal hidden" id="admin-modal">
+   <div class="modal-content">
+    <div class="modal-header">
+     <h3 class="modal-title">تسجيل دخول الإدارة</h3><button class="close-btn" id="close-admin-modal">×</button>
+    </div>
+    <form id="admin-form">
+     <div class="form-group"><label class="form-label" for="admin-password">كلمة المرور</label> <input type="password" id="admin-password" class="form-input" required placeholder="أدخل كلمة المرور">
+     </div>
+     <div class="form-actions"><button type="button" class="btn btn-secondary" id="cancel-admin">إلغاء</button> <button type="submit" class="btn btn-primary">دخول</button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Add Item Modal -->
+  <div class="modal hidden" id="add-modal">
+   <div class="modal-content">
+    <div class="modal-header">
+     <h3 class="modal-title" id="modal-title">إضافة</h3><button class="close-btn" id="close-add-modal">×</button>
+    </div>
+    <form id="add-form">
+     <div id="form-fields"></div>
+     <div class="form-actions"><button type="button" class="btn btn-secondary" id="cancel-btn">إلغاء</button> <button type="submit" class="btn btn-primary">حفظ</button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Notifications Modal -->
+  <div class="modal hidden" id="notif-modal">
+   <div class="modal-content">
+    <div class="modal-header">
+     <h3 class="modal-title">الإشعارات</h3><button class="close-btn" id="close-notif-modal">×</button>
+    </div>
+    <div id="notif-list"></div>
+    <div class="form-actions"><button class="btn btn-secondary" id="clear-notif-btn">مسح الكل</button>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Global State - Using localStorage instead of Data SDK
+    let allData = [];
+    let notifications = [];
+    let isAdmin = false;
+    let currentView = 'dashboard';
+    let currentFormType = '';
+    let deleteConfirmTimers = {};
+
+    // Load data from localStorage
+    function loadData() {
+      const saved = localStorage.getItem('schoolData');
+      if (saved) {
+        allData = JSON.parse(saved);
+      }
+      const savedNotif = localStorage.getItem('schoolNotifications');
+      if (savedNotif) {
+        notifications = JSON.parse(savedNotif);
+      }
+      updateDashboardStats();
+      renderCurrentView();
+      updateSearchFilters();
+      updateNotificationBadge();
+    }
+
+    // Save data to localStorage
+    function saveData() {
+      localStorage.setItem('schoolData', JSON.stringify(allData));
+      localStorage.setItem('schoolNotifications', JSON.stringify(notifications));
+    }
+
+    // Initialize App
+    function initApp() {
+      loadData();
+      setupEventListeners();
+      updateAdminUI();
+    }
+
+    // Event Listeners
+    function setupEventListeners() {
+      // Menu Button
+      document.getElementById('menu-btn').addEventListener('click', () => {
+        if (!isAdmin) {
+          document.getElementById('admin-modal').classList.remove('hidden');
+        } else {
+          const confirmLogout = document.createElement('div');
+          confirmLogout.className = 'modal';
+          confirmLogout.innerHTML = `
+            <div class="modal-content" style="max-width: 320px;">
+              <div class="modal-header">
+                <h3 class="modal-title">تأكيد الخروج</h3>
+              </div>
+              <p style="margin: 20px 0; color: #64748b; font-size: 15px; font-weight: 500;">هل تريد الخروج من وضع الإدارة؟</p>
+              <div class="form-actions">
+                <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">إلغاء</button>
+                <button class="btn btn-danger" onclick="confirmLogoutAction()">خروج</button>
+              </div>
+            </div>
+          `;
+          document.body.appendChild(confirmLogout);
+        }
+      });
+
+      // Admin Login
+      document.getElementById('admin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const password = document.getElementById('admin-password').value;
+        if (password === 'mouradwahou200908') {
+          isAdmin = true;
+          document.getElementById('admin-modal').classList.add('hidden');
+          document.getElementById('admin-password').value = '';
+          updateAdminUI();
+          showToast('✅ تم تسجيل الدخول كمدير');
+          addNotification('تم تسجيل دخول المدير');
+        } else {
+          showToast('كلمة مرور خاطئة', 'error');
+        }
+      });
+
+      document.getElementById('close-admin-modal').addEventListener('click', () => {
+        document.getElementById('admin-modal').classList.add('hidden');
+        document.getElementById('admin-password').value = '';
+      });
+
+      document.getElementById('cancel-admin').addEventListener('click', () => {
+        document.getElementById('admin-modal').classList.add('hidden');
+        document.getElementById('admin-password').value = '';
+      });
+
+      // FAB Button
+      document.getElementById('fab-btn').addEventListener('click', () => {
+        const formTypes = {
+          students: { 
+            title: 'إضافة طالب', 
+            fields: [
+              { id: 'name', label: 'الاسم', type: 'text', required: true },
+              { id: 'surname', label: 'النسب', type: 'text', required: true },
+              { id: 'id_number', label: 'الرقم', type: 'text', required: true }
+            ]
+          },
+          research: { 
+            title: 'إضافة بحث', 
+            fields: [
+              { id: 'subject', label: 'اسم المادة', type: 'text', required: true },
+              { id: 'title', label: 'موضوع البحث', type: 'text', required: true },
+              { id: 'due_date', label: 'موعد التسليم', type: 'date', required: true },
+              { id: 'description', label: 'تفاصيل إضافية', type: 'textarea', required: false }
+            ]
+          },
+          exercises: { 
+            title: 'إضافة تمرين', 
+            fields: [
+              { id: 'subject', label: 'المادة', type: 'text', required: true },
+              { id: 'title', label: 'العنوان', type: 'text', required: true },
+              { id: 'description', label: 'الوصف', type: 'textarea', required: false }
+            ]
+          },
+          exams: { 
+            title: 'إضافة امتحان', 
+            fields: [
+              { id: 'subject', label: 'اسم مادة الامتحان', type: 'text', required: true },
+              { id: 'title', label: 'موعد الامتحان', type: 'text', required: true },
+              { id: 'description', label: 'دروس الامتحان', type: 'textarea', required: true }
+            ]
+          },
+          timetable: { 
+            title: 'إضافة حصة', 
+            fields: [
+              { id: 'subject', label: 'المادة', type: 'text', required: true },
+              { id: 'title', label: 'اليوم والوقت', type: 'text', required: true, placeholder: 'مثال: الأحد 8:00 - 9:00' },
+              { id: 'description', label: 'ملاحظات', type: 'textarea', required: false }
+            ]
+          }
+        };
+
+        const formConfig = formTypes[currentView];
+        if (!formConfig) return;
+
+        currentFormType = currentView;
+        document.getElementById('modal-title').textContent = formConfig.title;
+
+        const fieldsHtml = formConfig.fields.map(field =>
+          `<div class="form-group">
+            <label class="form-label" for="field-${field.id}">${field.label}</label>
+            ${field.type === 'textarea' 
+              ? `<textarea id="field-${field.id}" class="form-input" ${field.required ? 'required' : ''} rows="3" placeholder="${field.placeholder || ''}"></textarea>`
+              : `<input type="${field.type}" id="field-${field.id}" class="form-input" ${field.required ? 'required' : ''} placeholder="${field.placeholder || ''}">`
+            }
+          </div>`
+        ).join('');
+
+        document.getElementById('form-fields').innerHTML = fieldsHtml;
+        document.getElementById('add-modal').classList.remove('hidden');
+      });
+
+      // Form Submit
+      document.getElementById('add-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        if (allData.length >= 999) {
+          showToast('⚠️ تم الوصول للحد الأقصى (999)', 'error');
+          return;
+        }
+
+        const typeMap = {
+          students: 'student',
+          research: 'research',
+          exercises: 'exercise',
+          exams: 'exam',
+          timetable: 'timetable'
+        };
+
+        const data = {
+          id: Date.now().toString(),
+          item_type: typeMap[currentFormType],
+          created_at: new Date().toISOString()
+        };
+
+        document.querySelectorAll('#form-fields input, #form-fields textarea').forEach(input => {
+          const fieldId = input.id.replace('field-', '');
+          data[fieldId] = input.value;
+        });
+
+        allData.push(data);
+        saveData();
+
+        document.getElementById('add-modal').classList.add('hidden');
+        document.getElementById('add-form').reset();
+        
+        updateDashboardStats();
+        renderCurrentView();
+        updateSearchFilters();
+        
+        showToast('✅ تمت الإضافة بنجاح');
+        addNotification(`تمت إضافة: ${data.title || data.name || data.subject}`);
+      });
+
+      // Modal Close
+      document.getElementById('close-add-modal').addEventListener('click', () => {
+        document.getElementById('add-modal').classList.add('hidden');
+        document.getElementById('add-form').reset();
+      });
+
+      document.getElementById('cancel-btn').addEventListener('click', () => {
+        document.getElementById('add-modal').classList.add('hidden');
+        document.getElementById('add-form').reset();
+      });
+
+      // Notifications
+      document.getElementById('notif-bell').addEventListener('click', () => {
+        const list = document.getElementById('notif-list');
+
+        if (notifications.length === 0) {
+          list.innerHTML = `
+            <div style="text-align: center; padding: 40px 20px;">
+              <div style="font-size: 48px; margin-bottom: 16px;">🔔</div>
+              <div style="font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 8px;">لا توجد إشعارات</div>
+              <div style="font-size: 14px; color: #64748b;">ستظهر الإشعارات هنا</div>
+            </div>
+          `;
+        } else {
+          list.innerHTML = `<div class="items-container">
+            ${notifications.map(n => `
+              <div class="item-card">
+                <div class="item-row">
+                  <div class="item-label">الرسالة:</div>
+                  <div class="item-value">${n.message}</div>
+                </div>
+                <div class="item-row">
+                  <div class="item-label">الوقت:</div>
+                  <div class="item-value">⏰ ${n.time}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>`;
+        }
+
+        document.getElementById('notif-modal').classList.remove('hidden');
+      });
+
+      document.getElementById('close-notif-modal').addEventListener('click', () => {
+        document.getElementById('notif-modal').classList.add('hidden');
+      });
+
+      document.getElementById('clear-notif-btn').addEventListener('click', () => {
+        notifications = [];
+        saveData();
+        updateNotificationBadge();
+        document.getElementById('notif-list').innerHTML = `
+          <div style="text-align: center; padding: 40px 20px;">
+            <div style="font-size: 48px; margin-bottom: 16px;">🔔</div>
+            <div style="font-size: 16px; font-weight: 700; color: #1e293b; margin-bottom: 8px;">لا توجد إشعارات</div>
+            <div style="font-size: 14px; color: #64748b;">ستظهر الإشعارات هنا</div>
+          </div>
+        `;
+        showToast('تم مسح الإشعارات');
+      });
+
+      // Search
+      document.getElementById('search-text').addEventListener('input', performSearch);
+      document.getElementById('search-subject').addEventListener('change', performSearch);
+      document.getElementById('search-type').addEventListener('change', performSearch);
+    }
+
+    // Global function for logout
+    function confirmLogoutAction() {
+      isAdmin = false;
+      updateAdminUI();
+      showToast('تم تسجيل الخروج من وضع المدير');
+      document.querySelector('.modal').remove();
+    }
+
+    // Update Dashboard Stats
+    function updateDashboardStats() {
+      const students = allData.filter(d => d.item_type === 'student').length;
+      const research = allData.filter(d => d.item_type === 'research').length;
+      const exercises = allData.filter(d => d.item_type === 'exercise').length;
+      const exams = allData.filter(d => d.item_type === 'exam').length;
+
+      document.getElementById('stat-students').textContent = students;
+      document.getElementById('stat-research').textContent = research;
+      document.getElementById('stat-exercises').textContent = exercises;
+      document.getElementById('stat-exams').textContent = exams;
+    }
+
+    // Switch View
+    function switchView(view) {
+      currentView = view;
+      
+      document.querySelectorAll('.view-content').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${view}`).classList.add('active');
+
+      const fab = document.getElementById('fab-btn');
+      const showFabViews = ['students', 'research', 'exercises', 'exams', 'timetable'];
+      if (isAdmin && showFabViews.includes(view)) {
+        fab.classList.remove('hidden');
+      } else {
+        fab.classList.add('hidden');
+      }
+
+      renderCurrentView();
+    }
+
+    // Render Current View
+    function renderCurrentView() {
+      switch (currentView) {
+        case 'dashboard': updateDashboardStats(); break;
+        case 'students': renderStudents(); break;
+        case 'research': renderResearch(); break;
+        case 'exercises': renderExercises(); break;
+        case 'exams': renderExams(); break;
+        case 'timetable': renderTimetable(); break;
+        case 'search': performSearch(); break;
+      }
+    }
+
+    // Render Students
+    function renderStudents() {
+      const students = allData.filter(d => d.item_type === 'student');
+      const list = document.getElementById('students-list');
+
+      if (students.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">👥</div>
+            <div class="title">لا يوجد طلاب</div>
+            <div class="subtitle">استخدم زر + لإضافة طالب جديد</div>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = `
+        <div class="items-container">
+          ${students.map(s => `
+            <div class="item-card">
+              <div class="item-row">
+                <div class="item-label">الاسم:</div>
+                <div class="item-value">${s.name}</div>
+              </div>
+              <div class="item-row">
+                <div class="item-label">النسب:</div>
+                <div class="item-value">${s.surname}</div>
+              </div>
+              <div class="item-row">
+                <div class="item-label">الرقم:</div>
+                <div class="item-value">${s.id_number}</div>
+              </div>
+              ${isAdmin ? `
+                <div class="item-actions">
+                  <button class="btn btn-danger delete-btn" onclick="deleteItem('${s.id}', this)">حذف</button>
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // Render Research
+    function renderResearch() {
+      const items = allData.filter(d => d.item_type === 'research');
+      const list = document.getElementById('research-list');
+
+      if (items.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">📚</div>
+            <div class="title">لا توجد بحوث</div>
+            <div class="subtitle">استخدم زر + لإضافة بحث جديد</div>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = `
+        <div class="items-container">
+          ${items.map(item => {
+            let dueDateFormatted = '';
+            let urgentBadge = '';
+            if (item.due_date) {
+              const dueDate = new Date(item.due_date);
+              const today = new Date();
+              const daysLeft = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));
+              dueDateFormatted = dueDate.toLocaleDateString('ar-EG');
+              if (daysLeft <= 3 && daysLeft >= 0) {
+                urgentBadge = '<span class="urgent-badge">⚠️ عاجل!</span>';
+              }
+            }
+            
+            return `
+              <div class="item-card">
+                <div class="item-row">
+                  <div class="item-label">المادة:</div>
+                  <div class="item-value">${item.subject || '-'}</div>
+                </div>
+                <div class="item-row">
+                  <div class="item-label">موضوع البحث:</div>
+                  <div class="item-value">${item.title || '-'}</div>
+                </div>
+                <div class="item-row">
+                  <div class="item-label">موعد التسليم:</div>
+                  <div class="item-value">${urgentBadge}${dueDateFormatted || '-'}</div>
+                </div>
+                <div class="item-row">
+                  <div class="item-label">التفاصيل:</div>
+                  <div class="item-value">${item.description || '-'}</div>
+                </div>
+                ${isAdmin ? `
+                  <div class="item-actions">
+                    <button class="btn btn-danger delete-btn" onclick="deleteItem('${item.id}', this)">حذف</button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // Render Exercises
+    function renderExercises() {
+      const items = allData.filter(d => d.item_type === 'exercise');
+      const list = document.getElementById('exercises-list');
+
+      if (items.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">✏️</div>
+            <div class="title">لا توجد تمارين</div>
+            <div class="subtitle">استخدم زر + لإضافة تمرين جديد</div>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = `
+        <div class="items-container">
+          ${items.map(item => `
+            <div class="item-card">
+              <div class="item-row">
+                <div class="item-label">المادة:</div>
+                <div class="item-value">${item.subject || '-'}</div>
+              </div>
+              <div class="item-row">
+                <div class="item-label">العنوان:</div>
+                <div class="item-value">${item.title || '-'}</div>
+              </div>
+              <div class="item-row">
+                <div class="item-label">الوصف:</div>
+                <div class="item-value">${item.description || '-'}</div>
+              </div>
+              ${isAdmin ? `
+                <div class="item-actions">
+                  <button class="btn btn-danger delete-btn" onclick="deleteItem('${item.id}', this)">حذف</button>
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // Render Exams
+    function renderExams() {
+      const items = allData.filter(d => d.item_type === 'exam');
+      const list = document.getElementById('exams-list');
+
+      if (items.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">📝</div>
+            <div class="title">لا توجد امتحانات</div>
+            <div class="subtitle">استخدم زر + لإضافة امتحان جديد</div>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = `
+        <div class="items-container">
+          ${items.map(item => `
+            <div class="item-card">
+              <div class="item-row">
+                <div class="item-label">المادة:</div>
+                <div class="item-value">${item.subject || '-'}</div>
+              </div>
+              <div class="item-row">
+                <div class="item-label">موعد الامتحان:</div>
+                <div class="item-value">${item.title || '-'}</div>
+              </div>
+              <div class="item-row">
+                <div class="item-label">الدروس المطلوبة:</div>
+                <div class="item-value">${item.description || '-'}</div>
+              </div>
+              ${isAdmin ? `
+                <div class="item-actions">
+                  <button class="btn btn-danger delete-btn" onclick="deleteItem('${item.id}', this)">حذف</button>
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // Render Timetable
+    function renderTimetable() {
+      const items = allData.filter(d => d.item_type === 'timetable');
+      const list = document.getElementById('timetable-list');
+
+      if (items.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">📅</div>
+            <div class="title">لا يوجد حصص</div>
+            <div class="subtitle">استخدم زر + لإضافة حصة جديدة</div>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = `
+        <div class="items-container">
+          ${items.map(item => `
+            <div class="item-card">
+              <div class="item-row">
+                <div class="item-label">المادة:</div>
+                <div class="item-value">${item.subject || '-'}</div>
+              </div>
+              <div class="item-row">
+                <div class="item-label">اليوم والوقت:</div>
+                <div class="item-value">${item.title || '-'}</div>
+              </div>
+              <div class="item-row">
+                <div class="item-label">ملاحظات:</div>
+                <div class="item-value">${item.description || '-'}</div>
+              </div>
+              ${isAdmin ? `
+                <div class="item-actions">
+                  <button class="btn btn-danger delete-btn" onclick="deleteItem('${item.id}', this)">حذف</button>
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // Delete Item
+    function deleteItem(itemId, buttonElement) {
+      if (deleteConfirmTimers[itemId]) clearTimeout(deleteConfirmTimers[itemId]);
+
+      if (buttonElement.classList.contains('delete-confirm')) {
+        performDelete(itemId);
+        return;
+      }
+
+      const originalText = buttonElement.textContent;
+      buttonElement.textContent = 'تأكيد؟';
+      buttonElement.classList.add('delete-confirm');
+
+      deleteConfirmTimers[itemId] = setTimeout(() => {
+        buttonElement.textContent = originalText;
+        buttonElement.classList.remove('delete-confirm');
+        delete deleteConfirmTimers[itemId];
+      }, 3000);
+    }
+
+    function performDelete(itemId) {
+      const item = allData.find(d => d.id === itemId);
+      if (!item) return;
+
+      allData = allData.filter(d => d.id !== itemId);
+      saveData();
+      
+      updateDashboardStats();
+      renderCurrentView();
+      updateSearchFilters();
+      
+      showToast('✅ تم الحذف بنجاح');
+      addNotification(`تم الحذف: ${item.title || item.name || item.subject}`);
+
+      if (deleteConfirmTimers[itemId]) {
+        clearTimeout(deleteConfirmTimers[itemId]);
+        delete deleteConfirmTimers[itemId];
+      }
+    }
+
+    // Update Admin UI
+    function updateAdminUI() {
+      const roleIndicator = document.getElementById('role-indicator');
+      roleIndicator.textContent = isAdmin ? '👨‍💼 مدير' : '👤 طالب';
+      roleIndicator.style.background = isAdmin ? 'rgba(239, 68, 68, 0.35)' : 'rgba(255,255,255,0.25)';
+
+      const fab = document.getElementById('fab-btn');
+      const showFabViews = ['students', 'research', 'exercises', 'exams', 'timetable'];
+      if (isAdmin && showFabViews.includes(currentView)) {
+        fab.classList.remove('hidden');
+      } else {
+        fab.classList.add('hidden');
+      }
+
+      renderCurrentView();
+    }
+
+    // Search Functions
+    function updateSearchFilters() {
+      const subjects = [...new Set(allData.filter(d => d.subject).map(d => d.subject))];
+      const searchSubject = document.getElementById('search-subject');
+      const currentValue = searchSubject.value;
+      searchSubject.innerHTML = '<option value="">جميع المواد</option>' +
+        subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+      searchSubject.value = currentValue;
+    }
+
+    function performSearch() {
+      const text = document.getElementById('search-text').value.toLowerCase();
+      const subject = document.getElementById('search-subject').value;
+      const type = document.getElementById('search-type').value;
+
+      let results = allData.filter(d => d.item_type !== 'student');
+
+      if (text) {
+        results = results.filter(d =>
+          (d.title && d.title.toLowerCase().includes(text)) ||
+          (d.description && d.description.toLowerCase().includes(text)) ||
+          (d.subject && d.subject.toLowerCase().includes(text))
+        );
+      }
+
+      if (subject) results = results.filter(d => d.subject === subject);
+      if (type) results = results.filter(d => d.item_type === type);
+
+      const list = document.getElementById('search-results');
+
+      if (results.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">🔍</div>
+            <div class="title">لم يتم العثور على نتائج</div>
+            <div class="subtitle">جرب تغيير معايير البحث</div>
+          </div>
+        `;
+        return;
+      }
+
+      const typeLabels = {
+        research: '📚 بحث',
+        exercise: '✏️ تمرين',
+        exam: '📝 امتحان',
+        timetable: '📅 جدول'
+      };
+
+      list.innerHTML = `
+        <div class="items-container">
+          ${results.map(r => `
+            <div class="item-card">
+              <div class="item-row">
+                <div class="item-label">النوع:</div>
+                <div class="item-value">${typeLabels[r.item_type]}</div>
+              </div>
+              <div class="item-row">
+                <div class="item-label">المادة:</div>
+                <div class="item-value">${r.subject || '-'}</div>
+              </div>
+              <div class="item-row">
+                <div class="item-label">العنوان:</div>
+                <div class="item-value">${r.title || '-'}</div>
+              </div>
+              <div class="item-row">
+                <div class="item-label">التفاصيل:</div>
+                <div class="item-value">${r.description || (r.due_date ? '📅 ' + new Date(r.due_date).toLocaleDateString('ar-EG') : '-')}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // Utility Functions
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+
+    function addNotification(message) {
+      notifications.unshift({
+        message,
+        time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+      });
+      saveData();
+      updateNotificationBadge();
+    }
+
+    function updateNotificationBadge() {
+      const badge = document.getElementById('notif-badge');
+      if (notifications.length > 0) {
+        badge.textContent = notifications.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // Start the app
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b72cc8bf6b80115',t:'MTc2NzI3ODcxMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
